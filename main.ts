@@ -2,8 +2,15 @@
 // Menyalin game/ dan screenshots/ ke direktori output lalu menulis dossier.json
 // lewat buildDossier dari vendor/makefun-game.ts.
 import { cpSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { buildDossier } from './vendor/makefun-game.ts';
+
+// Direktori script ini — aset game/ dan screenshots/ dicari dari sini, BUKAN
+// dari working directory. Grader menjalankan `node /bot/main.ts` dari cwd `/`,
+// jadi path relatif ('game') gagal dengan ENOENT; path absolut dari lokasi
+// file ini selalu benar di mana pun proses dijalankan.
+const SCRIPT_DIR = dirname(fileURLToPath(import.meta.url));
 
 // Batas dossier — WAJIB sama persis dengan build builder supaya dossier.json
 // hasil rewrite byte-identik dengan dossier builder.
@@ -39,8 +46,8 @@ function cleanOutDir(out: string): void {
 
 // Salin aset game dan screenshot ke dalam direktori output.
 function copyAssets(out: string): void {
-  cpSync('game', join(out, 'game'), { recursive: true });
-  cpSync('screenshots', join(out, 'screenshots'), { recursive: true });
+  cpSync(join(SCRIPT_DIR, 'game'), join(out, 'game'), { recursive: true });
+  cpSync(join(SCRIPT_DIR, 'screenshots'), join(out, 'screenshots'), { recursive: true });
 }
 
 // Bangun dossier dari isi output lalu tulis sebagai dossier.json.
